@@ -1,13 +1,25 @@
 mod pasting;
 use pasting::get_all_pastes;
+use clap::Parser;
+
+// cli args
+#[derive(Parser, Debug)]
+#[clap(author, version, about, long_about = None)]
+struct Args {
+    /// Input file containing graphs
+    #[clap(short, long)]
+    infile: String,
+
+    /// Output directory for pastings
+    #[clap(short, long)]
+    outdir: String,
+}
 
 fn main() {
-    let cases = vec![14];
+    let args = Args::parse();
 
-    for case in cases {
-        let infile = format!("../j4k5/Pj4k5n{case}.txt");
-        let outdir= format!("../pastings/case{case}");
+    let infile = args.infile; // file containing graphs to paste together
+    let outdir = args.outdir; // directory to write pastes to
 
-        get_all_pastes(&infile, &outdir, case - 11).expect("Failed to get all pastes");
-    }
+    get_all_pastes(&infile, &outdir).expect("Failed to get all pastes");
 }

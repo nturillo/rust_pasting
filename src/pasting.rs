@@ -1,9 +1,8 @@
 #![allow(non_snake_case, non_camel_case_types, non_upper_case_globals)]
 use itertools::{iproduct};
-use core::num;
 use std::convert::Infallible;
 use std::hash::{Hash};
-use std::collections::{HashMap, HashSet};
+use std::collections::HashMap;
 use itertools::Itertools;
 use std::io::Write;
 use std::fs::File;
@@ -44,9 +43,6 @@ impl Graph {
     }
     fn bitset_to_vec(&self, bitset: BitSet) -> Vec<u8> {
         (0..self.num_vertices()).filter(|&i| (bitset & self.get_bit(i)) != 0).collect()
-    }
-    fn bitset_to_set(&self, bitset: BitSet) -> HashSet<u8> {
-        self.bitset_to_vec(bitset).into_iter().collect()
     }
     fn from_graph6_string(s: String) -> Self {
         let line_vec = s.as_bytes();
@@ -146,7 +142,7 @@ impl K_class {
     }
 }
 
-pub fn get_all_pastes(infile: &str, outdir: &str, min_degree: u8) -> Result<(), Infallible> {
+pub fn get_all_pastes(infile: &str, outdir: &str) -> Result<(), Infallible> {
     let graphs = read_graphs_from_file(infile);
     println!("Read {} graphs from {}", graphs.len(), infile);
     println!();
@@ -155,9 +151,6 @@ pub fn get_all_pastes(infile: &str, outdir: &str, min_degree: u8) -> Result<(), 
     for graph in &graphs {
         for v in 0..graph.num_vertices() {
             let K = graph.neighbors(v);
-            if K.count_ones() < min_degree as u32 {
-                continue; // skip vertices with degree less than min_degree
-            }
             let K_class = K_class::from_graph(&graph, K);
             K_class_to_graphs.entry(K_class)
                 .or_insert_with(Vec::new)
